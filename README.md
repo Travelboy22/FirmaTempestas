@@ -84,6 +84,7 @@ same weather):
 |---|---|---|---|
 | `sky.cloudCover` | true | | Clouds fade under clear skies and fill in with cloud cover. |
 | `sky.overcastSky` | 0.55 | 0.0 to 1.0 | How grey an overcast sky gets, as a share of a downpour's darkening. |
+| `rendering.rainRenderFix` | true | | Resets the drawing state other renderers can leave behind before TFC draws rain and snow (fixes translucent blue rectangles in the rain). |
 
 There are no recipes, items or blocks, so there is nothing for data packs or KubeJS to change.
 
