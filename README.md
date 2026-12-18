@@ -59,7 +59,7 @@ The layers need the mod on the server too (GenViewer only offers layers its serv
 
 ## Configuration
 
-`config/firmatempestas-server.toml` (in the world's `serverconfig` folder; sent to every client, so everyone sees the
+`serverconfig/firmatempestas-server.toml` in the world folder (sent to every client, so everyone sees the
 same weather):
 
 | Option | Default | Range | What it does |
