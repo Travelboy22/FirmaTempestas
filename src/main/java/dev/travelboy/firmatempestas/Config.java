@@ -19,6 +19,7 @@ public final class Config {
     private static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec.BooleanValue CLOUD_COVER;
     public static final ModConfigSpec.DoubleValue OVERCAST_SKY;
+    public static final ModConfigSpec.BooleanValue RAIN_RENDER_FIX;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -48,6 +49,10 @@ public final class Config {
             .define("cloudCover", true);
         OVERCAST_SKY = c.comment("How grey and dim an overcast sky gets, as a share of a downpour's darkening. 0 turns it off. Range 0.0 to 1.0, default 0.55.")
             .defineInRange("overcastSky", 0.55, 0.0, 1.0);
+        c.pop();
+        c.push("rendering");
+        RAIN_RENDER_FIX = c.comment("Before each of TFC's rain and snow draws, reset the blend function and texture filtering other renderers may leave behind (shows as translucent blue rectangles in the rain). Default true.")
+            .define("rainRenderFix", true);
         c.pop();
         CLIENT_SPEC = c.build();
     }
