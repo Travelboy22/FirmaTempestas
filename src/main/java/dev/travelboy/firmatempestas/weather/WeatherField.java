@@ -151,7 +151,7 @@ public final class WeatherField {
         return (float) (0.9 * noise.noise(x / 3000.0 - 1203.7, z / 3000.0 + 877.1, hours / 9.0 + 401.9));
     }
 
-    /** The share of time it rains or snows for a given TFC rainfall (mm/year): about 4% at 50 mm, 17% at 250 mm, 31% at 500 mm. */
+    /** The share of time it rains or snows for a given TFC rainfall (mm/year): about 3% at 50 mm, 15% at 250 mm, 31% at 500 mm. */
     public static float rainFraction(float rainfall) {
         float r = Mth.clamp(rainfall, 0f, 600f) / 500f;
         return Mth.clamp(0.012f + 0.30f * (float) Math.pow(r, 1.15), 0.012f, 0.36f);

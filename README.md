@@ -40,7 +40,7 @@ Everything builds on TFC's own weather code, so TFC's mechanics keep working and
   and out in overlapping two-day generations. Most rain is light; only the cores of strong systems are heavy.
 - Showers are an afternoon thing in warm places and cover at most about 15% of the land at their peak.
 - How often it rains at a place follows TFC's instant rainfall there, which includes TFC's wet and dry seasons. About
-  4% of the time at 50 mm, 17% at 250 mm and 31% at 500 mm. Warm places get a larger share as afternoon showers.
+  3% of the time at 50 mm, 15% at 250 mm and 31% at 500 mm. Warm places get a larger share as afternoon showers.
 - The weather is a fixed function of the world seed, place and calendar time. Nothing is saved, it costs little, and
   the past and future can be worked out exactly. Server, clients and the radar always agree.
 
