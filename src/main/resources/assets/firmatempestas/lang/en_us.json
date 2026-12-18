@@ -12,6 +12,7 @@
   "firmatempestas.condition.snow": "Snow",
   "firmatempestas.condition.heavy_snow": "Heavy snow",
 
+  "firmatempestas.regime.tooltip": "%s: %s",
   "firmatempestas.regime.frozen": "Frozen",
   "firmatempestas.regime.frozen.description": "Cold all year. Snow falls most of the year.",
   "firmatempestas.regime.desert": "Desert",

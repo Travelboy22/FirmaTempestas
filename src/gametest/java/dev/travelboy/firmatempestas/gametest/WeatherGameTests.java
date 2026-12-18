@@ -155,17 +155,17 @@ public final class WeatherGameTests {
     /** Weather regions read sensibly from the climate. */
     @GameTest(template = T)
     public static void regimes(GameTestHelper h) {
-        check(h, WeatherRegime.classify(30f, 0f, 25f, 5000, SCALE) == WeatherRegime.DESERT, "hot and dry is desert");
-        check(h, WeatherRegime.classify(300f, 0f, -25f, -9000, SCALE) == WeatherRegime.FROZEN, "polar cold is frozen");
-        check(h, WeatherRegime.classify(450f, 0f, 14f, 3000, SCALE) == WeatherRegime.WET, "very wet mild place is wet all year");
-        check(h, WeatherRegime.classify(250f, 0f, 26f, 9000, SCALE) == WeatherRegime.STORM_BELT, "hot wet tropics are the storm belt");
-        check(h, WeatherRegime.classify(250f, 0f, 0f, -4000, SCALE) == WeatherRegime.SNOWY_WINTERS, "cold winters are snowy");
+        check(h, WeatherRegime.classify(30f, 0f, 25f, 0, 5000, SCALE) == WeatherRegime.DESERT, "hot and dry is desert");
+        check(h, WeatherRegime.classify(300f, 0f, -25f, 0, -9000, SCALE) == WeatherRegime.FROZEN, "polar cold is frozen");
+        check(h, WeatherRegime.classify(450f, 0f, 14f, 0, 3000, SCALE) == WeatherRegime.WET, "very wet mild place is wet all year");
+        check(h, WeatherRegime.classify(250f, 0f, 26f, 0, 9000, SCALE) == WeatherRegime.STORM_BELT, "hot wet tropics are the storm belt");
+        check(h, WeatherRegime.classify(250f, 0f, 0f, 0, -4000, SCALE) == WeatherRegime.SNOWY_WINTERS, "cold winters are snowy");
         // Seasonal rain: TFC's positive variance is wet in July, which is summer in the north (z below 10000 here)
-        check(h, WeatherRegime.classify(250f, 0.6f, 15f, 0, SCALE) == WeatherRegime.SUMMER_RAINS, "north, wet July: summer rains");
-        check(h, WeatherRegime.classify(250f, -0.6f, 15f, 0, SCALE) == WeatherRegime.DRY_SUMMERS, "north, wet January: dry summers");
+        check(h, WeatherRegime.classify(250f, 0.6f, 15f, 0, 0, SCALE) == WeatherRegime.SUMMER_RAINS, "north, wet July: summer rains");
+        check(h, WeatherRegime.classify(250f, -0.6f, 15f, 0, 0, SCALE) == WeatherRegime.DRY_SUMMERS, "north, wet January: dry summers");
         // Near the equator (z 10000) a seasonal place has wet and dry seasons, the same on both sides
-        check(h, WeatherRegime.classify(250f, 0.6f, 26f, 9900, SCALE) == WeatherRegime.WET_DRY_SEASONS, "tropics north");
-        check(h, WeatherRegime.classify(250f, 0.6f, 26f, 10100, SCALE) == WeatherRegime.WET_DRY_SEASONS, "tropics south");
+        check(h, WeatherRegime.classify(250f, 0.6f, 26f, 0, 9900, SCALE) == WeatherRegime.WET_DRY_SEASONS, "tropics north");
+        check(h, WeatherRegime.classify(250f, 0.6f, 26f, 0, 10100, SCALE) == WeatherRegime.WET_DRY_SEASONS, "tropics south");
         h.succeed();
     }
 }

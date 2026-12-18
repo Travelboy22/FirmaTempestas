@@ -28,14 +28,17 @@ Everything builds on TFC's own weather code, so TFC's mechanics keep working and
   equator, westerlies in the middle latitudes and easterlies near the poles. It picks up in showers and storms.
   TFC's windmills, wind vanes, anemometers, falling leaves and slanting rain all use it. Ocean winds stay TFC's own
   (ships rely on them).
-- **Thunderstorms** form mostly on warm, humid summer afternoons, and in the strongest rain bands of hot climates.
-  Lightning only strikes under a thunderstorm. Lightning itself looks like vanilla's.
+- **Thunderstorms** form in the strongest shower cells on warm, humid afternoons, and as storm cells inside the heavy
+  core of rain bands in hot climates. Lightning only strikes under a thunderstorm. Lightning itself looks like
+  vanilla's, at vanilla's rate.
 - **`/time set rain`** and **`/time set clear`** skip ahead until it rains, or clears, where you are.
 
 ## How the weather is made
 
 - Two kinds of systems: large rain bands (about 1000 to 3000 blocks across, lasting a day or more) and small shower
-  cells (a few hundred blocks, a few hours). Both drift with the prevailing wind of their climate band.
+  cells (a few hundred blocks, a few hours). Both drift with the prevailing wind of their climate band, and fade in
+  and out in overlapping two-day generations. Most rain is light; only the cores of strong systems are heavy.
+- Showers are an afternoon thing in warm places and cover at most about 15% of the land at their peak.
 - How often it rains at a place follows TFC's instant rainfall there, which includes TFC's wet and dry seasons. About
   4% of the time at 50 mm, 17% at 250 mm and 31% at 500 mm. Warm places get a larger share as afternoon showers.
 - The weather is a fixed function of the world seed, place and calendar time. Nothing is saved, it costs little, and
@@ -45,13 +48,15 @@ Everything builds on TFC's own weather code, so TFC's mechanics keep working and
 
 Open GenViewer's in-game viewer (its key, K by default) and pick a layer. Both come in Grid Scale and Chunk Scale.
 
-- **Weather Regions:** each area coloured by its kind of weather over the year: Frozen, Desert, Dry, Wet and dry seasons (tropics), Summer rains,
-  Dry summers, Storm belt, Snowy winters, Wet all year, Changeable. Click on the map until the colour description
+- **Weather Regions:** each area coloured by its kind of weather over the year: Frozen, Desert, Dry, Wet and dry
+  seasons (the tropics), Summer rains, Dry summers, Storm belt, Snowy winters, Wet all year, Changeable. Click on the map until the colour description
   shows to read the name and what it means. Also works on the world-creation preview.
 - **Weather Radar:** a plain map (land shaded by how wet it is, sea dark blue) with the weather on top: clouds,
   light to heavy rain, thunderstorms, light to heavy snow. A label shows which time you are looking at.
   - **Time** slider: from one day ago to three days ahead, in hours. The map updates as you drag.
-  - **Play:** moves slowly and smoothly through that time, a quarter hour at a step, then starts over.
+  - **Play:** moves slowly and smoothly through that time, a quarter hour at a step, then starts over. The new picture
+    replaces the old one only when it is ready, so the map never blanks or flickers. Turning Play off goes back to
+    the slider's time.
   - The forecast is always right: what the radar shows for tomorrow is what will happen.
   - Click on the map until the colour description shows to read the weather at that spot.
 
@@ -103,7 +108,8 @@ Install it on the server and on every client.
 ## Building from source
 
 `gradlew build`. The jar is in `build/libs`. `gradlew runGameTestServer` runs the game tests (climate calibration,
-local and moving weather, wind bands, TFC formulas, weather regions). `libs/` holds the TFC GenViewer jar (MIT) to
+local and moving weather, limited storms, wind bands, TFC formulas, weather regions). The game-test sources also add
+a dev-only `/ftdebug here|scan|lightning` command to the dev client; it is not in the mod jar. `libs/` holds the TFC GenViewer jar (MIT) to
 compile against.
 
 ## Branches

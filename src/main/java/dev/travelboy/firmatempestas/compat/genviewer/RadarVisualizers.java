@@ -53,7 +53,7 @@ public final class RadarVisualizers {
     }
 
     static RadarOptions createOptions() {
-        return new RadarOptions(Math.round(RadarState.hour()), RadarState.playing());
+        return new RadarOptions(RadarState.sliderHour(), RadarState.playing());
     }
 
     static void addOptions(OptionProvider provider, RadarOptions options) {

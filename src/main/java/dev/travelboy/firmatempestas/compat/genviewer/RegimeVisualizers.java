@@ -20,7 +20,6 @@ import io.github.notenoughmail.tfcgenviewer.api.visualizer.IVisualizerType;
 import net.dries007.tfc.world.TFCChunkGenerator;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /** "Weather Regions": the kind of weather each area gets over the year. Clicking a colour names it and says what it means. */
@@ -37,8 +36,8 @@ public final class RegimeVisualizers {
         for (WeatherRegime regime : WeatherRegime.values()) {
             int rgb = regime.rgb;
             Component name = Component.translatable(regime.key());
-            Component tooltip = Component.empty().append(name).append(CommonComponents.NEW_LINE)
-                .append(Component.translatable(regime.key() + ".description"));
+            // GenViewer draws the colour description as one line
+            Component tooltip = Component.translatable("firmatempestas.regime.tooltip", name, Component.translatable(regime.key() + ".description"));
             COLORS.put(regime, ColorDefinition.of(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, name, sort++, tooltip));
         }
     }
@@ -52,8 +51,8 @@ public final class RegimeVisualizers {
 
     private RegimeVisualizers() {}
 
-    static ColorDefinition color(float rainfall, float variance, float seaTemperature, int z, float temperatureScale) {
-        return COLORS.get(WeatherRegime.classify(rainfall, variance, seaTemperature, z, temperatureScale));
+    static ColorDefinition color(float rainfall, float variance, float seaTemperature, int x, int z, float temperatureScale) {
+        return COLORS.get(WeatherRegime.classify(rainfall, variance, seaTemperature, x, z, temperatureScale));
     }
 
     public static final class Region implements IRegionVisualizerType<RegionPointCache, IVisualizerType.NoneOpt> {
@@ -75,7 +74,7 @@ public final class RegimeVisualizers {
             net.dries007.tfc.world.region.Region.Point point = pair.point();
             if (point.land()) {
                 ColorDefinition color = color(point.rainfall, point.rainfallVariance, point.temperature,
-                    info.pixelResolutionToBlock(zPos, true), info.settings().temperatureScale());
+                    info.pixelResolutionToBlock(xPos, true), info.pixelResolutionToBlock(zPos, true), info.settings().temperatureScale());
                 info.addTooltip(color);
                 image.setPixel(imageX, imageY, color);
             } else {
@@ -119,7 +118,7 @@ public final class RegimeVisualizers {
                 Colors.fillOcean((data.getRainVariance(7, 7) + 1f) / 2f, imageX, imageY, image, info);
             } else {
                 ColorDefinition color = color(data.getAverageRainfall(7, 7), data.getRainVariance(7, 7), data.getAverageSeaLevelTemp(7, 7),
-                    info.pixelResolutionToBlock(zPos, true), info.settings().temperatureScale());
+                    info.pixelResolutionToBlock(xPos, true), info.pixelResolutionToBlock(zPos, true), info.settings().temperatureScale());
                 info.addTooltip(color);
                 image.setPixel(imageX, imageY, color);
             }

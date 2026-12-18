@@ -35,10 +35,11 @@ public enum WeatherRegime {
      * @param rainfall         yearly average rainfall, mm
      * @param variance         TFC's rain variance: positive is dry in January and wet in July
      * @param seaTemperature   yearly average sea-level temperature
+     * @param x                block x, to make the edge of the tropics wander instead of following a straight line
      * @param z                block z, for the seasonal swing and the hemisphere
      * @param temperatureScale TFC's temperature scale
      */
-    public static WeatherRegime classify(float rainfall, float variance, float seaTemperature, int z, float temperatureScale) {
+    public static WeatherRegime classify(float rainfall, float variance, float seaTemperature, int x, int z, float temperatureScale) {
         float swing = temperatureScale == 0 ? 0 : Math.abs(Helpers.triangle(-18f, 0f, 1f / (4f * temperatureScale), z - temperatureScale / 2));
         float summerHigh = seaTemperature + swing;
         float winterLow = seaTemperature - swing;
@@ -58,7 +59,8 @@ public enum WeatherRegime {
         }
         // Near the equator there is no real summer or winter, just a wet season and a dry one (and no seam where the
         // hemispheres meet)
-        if (seasonal && Prevailing.latitude(temperatureScale, z) < 15f) {
+        float tropicsEdge = 15f + 4f * (float) Math.sin(x / 1300.0) + 2f * (float) Math.sin(x / 530.0 + 1.3);
+        if (seasonal && Prevailing.latitude(temperatureScale, z) < tropicsEdge) {
             return WET_DRY_SEASONS;
         }
         if (seasonal && wetSummer) {
