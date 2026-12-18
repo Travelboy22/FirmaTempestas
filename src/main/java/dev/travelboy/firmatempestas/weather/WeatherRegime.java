@@ -12,6 +12,7 @@ public enum WeatherRegime {
     FROZEN(0xD8E6F0),
     DESERT(0xE3C27A),
     DRY(0xA89A6A),
+    WET_DRY_SEASONS(0xC9C23A),
     SUMMER_RAINS(0x3FA84A),
     DRY_SUMMERS(0xD9853B),
     STORM_BELT(0x8C5FA8),
@@ -54,6 +55,11 @@ public enum WeatherRegime {
         }
         if (rainfall < 140f) {
             return DRY;
+        }
+        // Near the equator there is no real summer or winter, just a wet season and a dry one (and no seam where the
+        // hemispheres meet)
+        if (seasonal && Prevailing.latitude(temperatureScale, z) < 15f) {
+            return WET_DRY_SEASONS;
         }
         if (seasonal && wetSummer) {
             return SUMMER_RAINS;

@@ -45,7 +45,7 @@ Everything builds on TFC's own weather code, so TFC's mechanics keep working and
 
 Open GenViewer's in-game viewer (its key, K by default) and pick a layer. Both come in Grid Scale and Chunk Scale.
 
-- **Weather Regions:** each area coloured by its kind of weather over the year: Frozen, Desert, Dry, Summer rains,
+- **Weather Regions:** each area coloured by its kind of weather over the year: Frozen, Desert, Dry, Wet and dry seasons (tropics), Summer rains,
   Dry summers, Storm belt, Snowy winters, Wet all year, Changeable. Click on the map until the colour description
   shows to read the name and what it means. Also works on the world-creation preview.
 - **Weather Radar:** a plain map (land shaded by how wet it is, sea dark blue) with the weather on top: clouds,

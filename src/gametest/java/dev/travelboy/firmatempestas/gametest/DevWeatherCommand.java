@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Dev-only command for testing (game-test sources, never in the mod jar):
  * {@code /ftdebug here} prints the weather where you stand and what TFC and vanilla make of it;
+ * {@code /ftdebug lightning} counts lightning bolts since the game started;
  * {@code /ftdebug scan} counts raining spots in the loaded 256 block square around you, now and in 6 hours.
  */
 @EventBusSubscriber(modid = FirmaTempestas.MOD_ID)
@@ -30,7 +31,22 @@ public final class DevWeatherCommand {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("ftdebug")
             .then(Commands.literal("here").executes(c -> here(c.getSource())))
-            .then(Commands.literal("scan").executes(c -> scan(c.getSource()))));
+            .then(Commands.literal("scan").executes(c -> scan(c.getSource())))
+            .then(Commands.literal("lightning").executes(c -> {
+                c.getSource().sendSystemMessage(Component.literal("lightning bolts since start: " + bolts + (lastBolt == null ? "" : ", last at " + lastBolt.toShortString())));
+                return 1;
+            })));
+    }
+
+    private static int bolts;
+    private static BlockPos lastBolt;
+
+    @SubscribeEvent
+    public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.LightningBolt bolt) {
+            bolts++;
+            lastBolt = bolt.blockPosition();
+        }
     }
 
     private static int here(CommandSourceStack source) {

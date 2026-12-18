@@ -163,6 +163,9 @@ public final class WeatherGameTests {
         // Seasonal rain: TFC's positive variance is wet in July, which is summer in the north (z below 10000 here)
         check(h, WeatherRegime.classify(250f, 0.6f, 15f, 0, SCALE) == WeatherRegime.SUMMER_RAINS, "north, wet July: summer rains");
         check(h, WeatherRegime.classify(250f, -0.6f, 15f, 0, SCALE) == WeatherRegime.DRY_SUMMERS, "north, wet January: dry summers");
+        // Near the equator (z 10000) a seasonal place has wet and dry seasons, the same on both sides
+        check(h, WeatherRegime.classify(250f, 0.6f, 26f, 9900, SCALE) == WeatherRegime.WET_DRY_SEASONS, "tropics north");
+        check(h, WeatherRegime.classify(250f, 0.6f, 26f, 10100, SCALE) == WeatherRegime.WET_DRY_SEASONS, "tropics south");
         h.succeed();
     }
 }

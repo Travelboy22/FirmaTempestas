@@ -18,6 +18,8 @@
   "firmatempestas.regime.desert.description": "Rain is rare. Mostly clear skies.",
   "firmatempestas.regime.dry": "Dry",
   "firmatempestas.regime.dry.description": "Mostly dry, with a short rain now and then.",
+  "firmatempestas.regime.wet_dry_seasons": "Wet and dry seasons",
+  "firmatempestas.regime.wet_dry_seasons.description": "Tropical. A rainy season and a dry season each year.",
   "firmatempestas.regime.summer_rains": "Summer rains",
   "firmatempestas.regime.summer_rains.description": "Wet summers with heavy rains, dry winters.",
   "firmatempestas.regime.dry_summers": "Dry summers",

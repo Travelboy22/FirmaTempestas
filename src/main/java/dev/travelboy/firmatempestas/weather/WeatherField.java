@@ -115,13 +115,13 @@ public final class WeatherField {
 
         // Showers and thunderstorms, mostly in the afternoon
         float cellPrecip = 0f;
+        float cellRank = rank(CELL_TABLE, values[1]);
         if (convectiveShare > 0f) {
             float hourOfDay = (float) (hours % 24.0);
             float d = hourOfDay - 16f;
             float diurnal = (0.35f + 1.65f * (float) Math.exp(-(d * d) / (2f * 2.5f * 2.5f))) / 0.78f;
             float cellFraction = Mth.clamp(showerAverage * diurnal, 0f, MAX_SHOWER_COVER);
             if (cellFraction > 0f) {
-                float cellRank = rank(CELL_TABLE, values[1]);
                 if (cellRank > 1f - cellFraction) {
                     cellPrecip = 0.25f + 0.75f * (float) Math.pow((cellRank - (1f - cellFraction)) / cellFraction, 1.3);
                 }
@@ -133,9 +133,10 @@ public final class WeatherField {
         if (precip > 0f) {
             cloud = 1f;
         }
-        // Thunder only in the strongest shower cores of warm places, and the very heaviest rain bands of hot ones
+        // Thunder only in the strongest shower cores of warm places, and in storm cells embedded in the heavy core of a
+        // rain band in hot places (never a whole band at once)
         boolean thunder = settings.thunderstorms()
-            && ((cellPrecip > 0.72f && seaTemperature > 16f) || (largePrecip > 0.9f && seaTemperature > 20f));
+            && ((cellPrecip > 0.8f && seaTemperature > 16f) || (largePrecip > 0.6f && cellRank > 0.93f && seaTemperature > 18f));
         return new WeatherSample(cloud, precip, cellPrecip > largePrecip, thunder);
     }
 
