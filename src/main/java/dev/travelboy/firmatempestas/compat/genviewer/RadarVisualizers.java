@@ -68,6 +68,7 @@ public final class RadarVisualizers {
                 options.play = value;
                 RadarState.setPlaying(value);
             })
+            .withDisplay((title, value) -> Component.translatable(value ? "firmatempestas.radar.option.play.on" : "firmatempestas.radar.option.play.off"))
             .withConstantTooltip(Component.translatable("firmatempestas.radar.option.play.tooltip"))
             .finish();
     }

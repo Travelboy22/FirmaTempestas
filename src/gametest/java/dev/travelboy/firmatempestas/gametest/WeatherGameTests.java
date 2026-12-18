@@ -93,6 +93,28 @@ public final class WeatherGameTests {
         h.succeed();
     }
 
+    /** Even the wettest, hottest place has showers over a limited share of land on a summer afternoon, and fewer thunderstorms. */
+    @GameTest(template = T)
+    public static void stormsStayLimited(GameTestHelper h) {
+        WeatherField field = WeatherField.of(31337L);
+        int shower = 0, thunder = 0, total = 0;
+        for (int day = 0; day < 40; day++) {
+            long t = day * 24L * HOUR + 16L * HOUR;
+            for (int x = 0; x < 20000; x += 400) {
+                for (int z = 0; z < 4000; z += 400) {
+                    WeatherSample s = field.sample(SCALE, x, z, t, 500f, 27f);
+                    if (s.shower()) shower++;
+                    if (s.thunder()) thunder++;
+                    total++;
+                }
+            }
+        }
+        float showerShare = shower / (float) total, thunderShare = thunder / (float) total;
+        check(h, showerShare < 0.2f, "afternoon showers cover " + showerShare);
+        check(h, thunderShare > 0.005f && thunderShare < 0.08f, "afternoon thunderstorms cover " + thunderShare);
+        h.succeed();
+    }
+
     /** Rain bands drift with the wind: easterly in the tropics, westerly in the middle latitudes. */
     @GameTest(template = T)
     public static void prevailingWindBands(GameTestHelper h) {
@@ -106,6 +128,11 @@ public final class WeatherGameTests {
         // The other hemisphere mirrors it
         check(h, Math.abs(Prevailing.latitude(SCALE, 20000) - 45f) < 1f, "z 20000 should be 45 degrees south");
         check(h, Prevailing.eastward(SCALE, 20000) > 0f, "southern westerlies");
+        // No seam in the drift where "toward the equator" flips (equator at 10000, pole at -10000)
+        for (int z : new int[]{10000, -10000, 30000}) {
+            check(h, Math.abs(Prevailing.southward(SCALE, z - 1) - Prevailing.southward(SCALE, z + 1)) < 0.5f,
+                "drift jumps at z " + z + ": " + Prevailing.southward(SCALE, z - 1) + " vs " + Prevailing.southward(SCALE, z + 1));
+        }
         h.succeed();
     }
 

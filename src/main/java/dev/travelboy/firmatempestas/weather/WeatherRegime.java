@@ -11,13 +11,13 @@ import net.dries007.tfc.util.Helpers;
 public enum WeatherRegime {
     FROZEN(0xD8E6F0),
     DESERT(0xE3C27A),
-    DRY(0xC9A86A),
-    SUMMER_RAINS(0x6FAE5A),
-    DRY_SUMMERS(0xB98E5A),
+    DRY(0xA89A6A),
+    SUMMER_RAINS(0x3FA84A),
+    DRY_SUMMERS(0xD9853B),
     STORM_BELT(0x8C5FA8),
     SNOWY_WINTERS(0x7FA7C9),
     WET(0x2F7D6B),
-    CHANGEABLE(0x9DBF7A);
+    CHANGEABLE(0xB5CF8E);
 
     /** 0xRRGGBB */
     public final int rgb;

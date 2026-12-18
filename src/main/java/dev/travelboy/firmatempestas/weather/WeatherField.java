@@ -24,10 +24,18 @@ public final class WeatherField {
     public static final int TICKS_PER_HOUR = 1000;
 
     // Large systems
-    private static final double LARGE_SCALE = 1800, LARGE_HOURS = 36;
-    private static final double MEDIUM_SCALE = 700, MEDIUM_HOURS = 14;
+    private static final double LARGE_SCALE = 3000, LARGE_HOURS = 36;
+    private static final double MEDIUM_SCALE = 1100, MEDIUM_HOURS = 14;
     // Showers and thunderstorms
-    private static final double CELL_SCALE = 240, CELL_HOURS = 3;
+    private static final double CELL_SCALE = 380, CELL_HOURS = 3;
+    /**
+     * Weather systems come in generations: each one drifts with the wind for two days while it fades in and out, and a
+     * new one starts every day. Moving everything by "wind speed x total time" instead would shear the weather into
+     * streaks, since the wind differs between latitudes and the world's clock runs for years.
+     */
+    private static final double GENERATION_HOURS = 24;
+    /** The most of an area that showers cover at once (at the afternoon peak). */
+    private static final float MAX_SHOWER_COVER = 0.15f;
     // Fog patches, slowly changing from day to day
     private static final double FOG_SCALE = 900, FOG_HOURS = 20;
 
@@ -40,11 +48,14 @@ public final class WeatherField {
         Random random = new Random(42);
         int n = 60_000;
         float[] large = new float[n], cell = new float[n];
+        double[] out = new double[2];
         for (int i = 0; i < n; i++) {
             double x = random.nextDouble() * 400_000 - 200_000, z = random.nextDouble() * 400_000 - 200_000;
             double h = random.nextDouble() * 20_000;
-            large[i] = (float) large(noise, x, z, h);
-            cell[i] = (float) cell(noise, x, z, h);
+            double u = random.nextDouble() * 150 - 60, v = random.nextDouble() * 30 - 15;
+            drifted(noise, x, z, h, u, v, 1.0, out);
+            large[i] = (float) out[0];
+            cell[i] = (float) out[1];
         }
         LARGE_TABLE = quantiles(large);
         CELL_TABLE = quantiles(cell);
@@ -82,18 +93,23 @@ public final class WeatherField {
         double hours = calendarTicks / (double) TICKS_PER_HOUR;
         float u = (float) (Prevailing.eastward(temperatureScale, z) * settings.speed());
         float v = (float) (Prevailing.southward(temperatureScale, z) * settings.speed());
-        // Larger systems: sample the noise in a shrunk space (and they move at the same block speed)
-        double size = settings.size();
-        double ax = (x - u * hours) / size, az = (z - v * hours) / size;
+        double[] values = new double[2];
+        drifted(noise, x, z, hours, u, v, settings.size(), values);
 
         float total = Mth.clamp((float) (rainFraction(rainfall) * settings.rainAmount()), 0f, 0.8f);
         float warm = Mth.clamp((seaTemperature - 10f) / 15f, 0f, 1f);
         float convectiveShare = Mth.clamp((float) (0.45f * warm * settings.showers()), 0f, 0.9f);
-        float largeFraction = total * (1f - convectiveShare);
+        // Showers cover at most 15% of the land at the afternoon peak; the rest of the rain comes in large systems
+        float showerAverage = Math.min(total * convectiveShare, MAX_SHOWER_COVER * 0.55f);
+        float largeFraction = Math.max(0.005f, total - showerAverage);
 
         // Large systems
-        float largeRank = rank(LARGE_TABLE, large(noise, ax, az, hours));
-        float largePrecip = largeRank > 1f - largeFraction ? (largeRank - (1f - largeFraction)) / largeFraction : 0f;
+        float largeRank = rank(LARGE_TABLE, values[0]);
+        // Most rain is light: only the cores of the strongest systems reach heavy
+        float largePrecip = largeRank > 1f - largeFraction ? (float) Math.pow((largeRank - (1f - largeFraction)) / largeFraction, 1.8) : 0f;
+        if (largeRank > 1f - largeFraction) {
+            largePrecip = Math.max(largePrecip, 0.02f);
+        }
         float cloudBand = Math.min(0.95f, 3f * largeFraction + 0.08f);
         float cloud = Mth.clamp((largeRank - (1f - cloudBand)) / Math.max(1e-4f, cloudBand - largeFraction), 0f, 1f);
 
@@ -103,11 +119,11 @@ public final class WeatherField {
             float hourOfDay = (float) (hours % 24.0);
             float d = hourOfDay - 16f;
             float diurnal = (0.35f + 1.65f * (float) Math.exp(-(d * d) / (2f * 2.5f * 2.5f))) / 0.78f;
-            float cellFraction = Mth.clamp(total * convectiveShare * diurnal, 0f, 0.5f);
+            float cellFraction = Mth.clamp(showerAverage * diurnal, 0f, MAX_SHOWER_COVER);
             if (cellFraction > 0f) {
-                float cellRank = rank(CELL_TABLE, cell(noise, ax, az, hours));
+                float cellRank = rank(CELL_TABLE, values[1]);
                 if (cellRank > 1f - cellFraction) {
-                    cellPrecip = 0.3f + 0.7f * (cellRank - (1f - cellFraction)) / cellFraction;
+                    cellPrecip = 0.25f + 0.75f * (float) Math.pow((cellRank - (1f - cellFraction)) / cellFraction, 1.3);
                 }
                 cloud = Math.max(cloud, 0.7f * Mth.clamp((cellRank - (1f - 2.5f * cellFraction)) / (1.5f * cellFraction), 0f, 1f));
             }
@@ -117,8 +133,9 @@ public final class WeatherField {
         if (precip > 0f) {
             cloud = 1f;
         }
+        // Thunder only in the strongest shower cores of warm places, and the very heaviest rain bands of hot ones
         boolean thunder = settings.thunderstorms()
-            && ((cellPrecip > 0.55f && seaTemperature > 14f) || (largePrecip > 0.88f && seaTemperature > 18f));
+            && ((cellPrecip > 0.72f && seaTemperature > 16f) || (largePrecip > 0.9f && seaTemperature > 20f));
         return new WeatherSample(cloud, precip, cellPrecip > largePrecip, thunder);
     }
 
@@ -139,9 +156,37 @@ public final class WeatherField {
         return Mth.clamp(0.012f + 0.30f * (float) Math.pow(r, 1.15), 0.012f, 0.36f);
     }
 
+    /**
+     * The large-system and shower noise at a spot, blending the two generations alive at that hour (see
+     * {@link #GENERATION_HOURS}). Each generation drifts from where it started and reads its own part of the noise.
+     * The blend keeps the spread of values the same, so the rank tables stay valid.
+     *
+     * @param size larger systems: the noise is read in a space shrunk by this much (they still move at the same speed)
+     */
+    private static void drifted(Noise3 noise, double x, double z, double hours, double u, double v, double size, double[] out) {
+        long newest = (long) Math.floor(hours / GENERATION_HOURS);
+        double phase = hours / GENERATION_HOURS - newest;
+        double wNew = Math.sin(Math.PI * phase / 2), wOld = Math.cos(Math.PI * phase / 2);
+        wNew *= wNew;
+        wOld *= wOld;
+        double norm = Math.sqrt(wNew * wNew + wOld * wOld);
+        double large = 0, cell = 0;
+        for (int g = 0; g < 2; g++) {
+            long generation = newest - g;
+            double weight = g == 0 ? wNew : wOld;
+            double age = hours - generation * GENERATION_HOURS;
+            // each generation reads a far-away part of the noise (offsets in blocks)
+            double gx = (x - u * age) / size + generation * 37_000.7, gz = (z - v * age) / size - generation * 23_000.3;
+            large += weight * large(noise, gx, gz, hours);
+            cell += weight * cell(noise, gx, gz, hours);
+        }
+        out[0] = large / norm;
+        out[1] = cell / norm;
+    }
+
     private static double large(Noise3 noise, double x, double z, double hours) {
-        return 0.65 * noise.noise(x / LARGE_SCALE, z / LARGE_SCALE, hours / LARGE_HOURS)
-            + 0.35 * noise.noise(x / MEDIUM_SCALE + 71.3, z / MEDIUM_SCALE - 18.9, hours / MEDIUM_HOURS + 9.7);
+        return 0.75 * noise.noise(x / LARGE_SCALE, z / LARGE_SCALE, hours / LARGE_HOURS)
+            + 0.3 * noise.noise(x / MEDIUM_SCALE + 71.3, z / MEDIUM_SCALE - 18.9, hours / MEDIUM_HOURS + 9.7);
     }
 
     private static double cell(Noise3 noise, double x, double z, double hours) {

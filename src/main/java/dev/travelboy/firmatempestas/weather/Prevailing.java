@@ -53,6 +53,9 @@ public final class Prevailing {
         }
         float towardEquator = p <= temperatureScale ? -1f : 1f;
         float u = eastward(temperatureScale, z);
-        return towardEquator * (u < 0 ? 0.25f * -u : -0.2f * u);
+        // Fades to nothing at the equator and the poles, where "toward the equator" flips, so the drift has no seam
+        float lat = latitude(temperatureScale, z);
+        float fade = Mth.clamp(lat / 12f, 0f, 1f) * Mth.clamp((90f - lat) / 12f, 0f, 1f);
+        return fade * towardEquator * (u < 0 ? 0.25f * -u : -0.2f * u);
     }
 }

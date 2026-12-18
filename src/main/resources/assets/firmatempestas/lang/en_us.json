@@ -39,6 +39,8 @@
   "firmatempestas.radar.option.time": "Time",
   "firmatempestas.radar.option.time.tooltip": "Which time the radar shows, from one day ago to three days ahead.",
   "firmatempestas.radar.option.play": "Play",
+  "firmatempestas.radar.option.play.on": "On",
+  "firmatempestas.radar.option.play.off": "Off",
   "firmatempestas.radar.option.play.tooltip": "Moves slowly through the radar's time, then starts over.",
   "firmatempestas.radar.label": "%s: %s",
   "firmatempestas.radar.time.now": "Now",
