@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.travelboy.firmatempestas.compat.genviewer.mixin",
+  "plugin": "dev.travelboy.firmatempestas.compat.genviewer.mixin.GenViewerMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PreviewPaneMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
