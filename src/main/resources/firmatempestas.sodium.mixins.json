@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.travelboy.firmatempestas.compat.sodium.mixin",
+  "plugin": "dev.travelboy.firmatempestas.compat.CompatMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CloudRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

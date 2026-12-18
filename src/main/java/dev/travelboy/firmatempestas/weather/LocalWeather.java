@@ -30,12 +30,13 @@ public final class LocalWeather {
     }
 
     public static WeatherSample at(LevelReader level, ClimateModel model, BlockPos pos, long calendarTicks, int daysInMonth) {
-        if (!(model instanceof OverworldClimateModel overworld)) {
-            return WeatherSample.CLEAR;
-        }
+        return model instanceof OverworldClimateModel ? at(level, model, pos, calendarTicks, daysInMonth, model.getInstantRainfall(level, pos, calendarTicks, daysInMonth)) : WeatherSample.CLEAR;
+    }
+
+    private static WeatherSample at(LevelReader level, ClimateModel model, BlockPos pos, long calendarTicks, int daysInMonth, float rainfall) {
+        OverworldClimateModel overworld = (OverworldClimateModel) model;
         ChunkData data = ChunkData.get(level, pos);
         float scale = overworld.hemisphereScale();
-        float rainfall = model.getInstantRainfall(level, pos, calendarTicks, daysInMonth);
         float seaTemp = TfcClimate.seaLevelTemperature(data.getAverageSeaLevelTemp(pos), pos.getZ(), scale, calendarTicks, daysInMonth);
         long seed = ((OverworldClimateModelAccessor) overworld).firmatempestas$climateSeed();
         return WeatherField.of(seed).sample(scale, pos.getX() + 0.5, pos.getZ() + 0.5, calendarTicks, rainfall, seaTemp);
@@ -51,11 +52,14 @@ public final class LocalWeather {
      * local strength plus TFC's rainfall term, so {@code calculateRealRainIntensity} comes out as the local strength.
      */
     public static float tfcRainValue(LevelReader level, ClimateModel model, BlockPos pos, long calendarTicks, int daysInMonth) {
-        WeatherSample sample = at(level, model, pos, calendarTicks, daysInMonth);
-        if (!sample.precipitating()) {
+        if (!(model instanceof OverworldClimateModel)) {
             return -1f;
         }
         float rainfall = model.getInstantRainfall(level, pos, calendarTicks, daysInMonth);
+        WeatherSample sample = at(level, model, pos, calendarTicks, daysInMonth, rainfall);
+        if (!sample.precipitating()) {
+            return -1f;
+        }
         return sample.precip() + Mth.clampedMap(rainfall, ClimateModel.MIN_AVERAGE_RAINFALL, ClimateModel.MAX_AVERAGE_RAINFALL, 1f, 0f);
     }
 

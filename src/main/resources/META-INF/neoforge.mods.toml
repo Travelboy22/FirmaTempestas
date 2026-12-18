@@ -15,6 +15,9 @@ config="firmatempestas.mixins.json"
 [[mixins]]
 config="firmatempestas.genviewer.mixins.json"
 
+[[mixins]]
+config="firmatempestas.sodium.mixins.json"
+
 [[dependencies.firmatempestas]]
 modId="neoforge"
 type="required"

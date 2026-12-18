@@ -1,4 +1,4 @@
-package dev.travelboy.firmatempestas.compat.genviewer.mixin;
+package dev.travelboy.firmatempestas.compat;
 
 import java.util.List;
 import java.util.Set;
@@ -9,14 +9,18 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import net.neoforged.fml.loading.LoadingModList;
 
-/** The GenViewer mixins apply only when TFC GenViewer is installed; the mod works without it. */
-public final class GenViewerMixinPlugin implements IMixinConfigPlugin {
-    private boolean present;
+/**
+ * Mixins into other mods apply only when that mod is installed: those under {@code compat.genviewer} need TFC GenViewer,
+ * those under {@code compat.sodium} need Sodium. The mod works without either.
+ */
+public final class CompatMixinPlugin implements IMixinConfigPlugin {
+    private boolean genViewer, sodium;
 
     @Override
     public void onLoad(String mixinPackage) {
         LoadingModList mods = LoadingModList.get();
-        present = mods != null && mods.getModFileById("tfcgenviewer") != null;
+        genViewer = mods != null && mods.getModFileById("tfcgenviewer") != null;
+        sodium = mods != null && mods.getModFileById("sodium") != null;
     }
 
     @Override
@@ -26,7 +30,13 @@ public final class GenViewerMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return present;
+        if (mixinClassName.contains(".compat.genviewer.")) {
+            return genViewer;
+        }
+        if (mixinClassName.contains(".compat.sodium.")) {
+            return sodium;
+        }
+        return true;
     }
 
     @Override

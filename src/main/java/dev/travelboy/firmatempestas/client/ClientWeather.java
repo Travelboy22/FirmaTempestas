@@ -46,6 +46,12 @@ public final class ClientWeather {
         return Mth.lerp(partialTick, lastCloud, cloud);
     }
 
+    /** How solid the clouds are drawn: faint under clear skies, full when overcast. */
+    public static float cloudAlpha() {
+        float c = cloud(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        return 0.15f + 0.85f * c * c * (3f - 2f * c);
+    }
+
     /** Thunderstorm overhead, 0 to 1. */
     public static float thunder(float partialTick) {
         return Mth.lerp(partialTick, lastThunder, thunder);
