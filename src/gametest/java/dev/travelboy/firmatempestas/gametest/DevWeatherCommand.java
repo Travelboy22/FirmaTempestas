@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Dev-only command for testing (game-test sources, never in the mod jar):
  * {@code /ftdebug here} prints the weather where you stand and what TFC and vanilla make of it;
- * {@code /ftdebug scan} counts raining places in a 4000 block square around you, now and in 6 hours.
+ * {@code /ftdebug scan} counts raining spots in the loaded 256 block square around you, now and in 6 hours.
  */
 @EventBusSubscriber(modid = FirmaTempestas.MOD_ID)
 public final class DevWeatherCommand {
