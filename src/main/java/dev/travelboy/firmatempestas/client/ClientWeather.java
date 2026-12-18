@@ -48,6 +48,9 @@ public final class ClientWeather {
 
     /** How solid the clouds are drawn: faint under clear skies, full when overcast. */
     public static float cloudAlpha() {
+        if (!dev.travelboy.firmatempestas.Config.CLOUD_COVER.get()) {
+            return 1f;
+        }
         float c = cloud(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         return 0.15f + 0.85f * c * c * (3f - 2f * c);
     }

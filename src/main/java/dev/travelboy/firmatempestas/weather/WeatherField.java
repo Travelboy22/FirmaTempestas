@@ -78,14 +78,17 @@ public final class WeatherField {
      * @param seaTemperature   the sea-level temperature there at that time of year, without the day-to-day noise
      */
     public WeatherSample sample(float temperatureScale, double x, double z, long calendarTicks, float rainfall, float seaTemperature) {
+        WeatherSettings settings = WeatherSettings.get();
         double hours = calendarTicks / (double) TICKS_PER_HOUR;
-        float u = Prevailing.eastward(temperatureScale, z);
-        float v = Prevailing.southward(temperatureScale, z);
-        double ax = x - u * hours, az = z - v * hours;
+        float u = (float) (Prevailing.eastward(temperatureScale, z) * settings.speed());
+        float v = (float) (Prevailing.southward(temperatureScale, z) * settings.speed());
+        // Larger systems: sample the noise in a shrunk space (and they move at the same block speed)
+        double size = settings.size();
+        double ax = (x - u * hours) / size, az = (z - v * hours) / size;
 
-        float total = rainFraction(rainfall);
+        float total = Mth.clamp((float) (rainFraction(rainfall) * settings.rainAmount()), 0f, 0.8f);
         float warm = Mth.clamp((seaTemperature - 10f) / 15f, 0f, 1f);
-        float convectiveShare = 0.45f * warm;
+        float convectiveShare = Mth.clamp((float) (0.45f * warm * settings.showers()), 0f, 0.9f);
         float largeFraction = total * (1f - convectiveShare);
 
         // Large systems
@@ -114,7 +117,8 @@ public final class WeatherField {
         if (precip > 0f) {
             cloud = 1f;
         }
-        boolean thunder = (cellPrecip > 0.55f && seaTemperature > 14f) || (largePrecip > 0.88f && seaTemperature > 18f);
+        boolean thunder = settings.thunderstorms()
+            && ((cellPrecip > 0.55f && seaTemperature > 14f) || (largePrecip > 0.88f && seaTemperature > 18f));
         return new WeatherSample(cloud, precip, cellPrecip > largePrecip, thunder);
     }
 

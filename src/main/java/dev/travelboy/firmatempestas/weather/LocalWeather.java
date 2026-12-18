@@ -26,7 +26,7 @@ public final class LocalWeather {
 
     /** Only TFC's overworld climate model has a rain simulation to replace. */
     public static boolean applies(ClimateModel model) {
-        return model instanceof OverworldClimateModel && model.supportsRain();
+        return WeatherSettings.get().enabled() && model instanceof OverworldClimateModel && model.supportsRain();
     }
 
     public static WeatherSample at(LevelReader level, ClimateModel model, BlockPos pos, long calendarTicks, int daysInMonth) {

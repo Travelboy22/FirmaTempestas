@@ -4,6 +4,7 @@ import dev.travelboy.firmatempestas.compat.genviewer.GenViewerClient;
 import dev.travelboy.firmatempestas.compat.genviewer.GenViewerCompat;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -22,7 +23,8 @@ public final class FirmaTempestas {
     public static final String MOD_ID = "firmatempestas";
     public static final String GENVIEWER = "tfcgenviewer";
 
-    public FirmaTempestas(IEventBus modBus) {
+    public FirmaTempestas(IEventBus modBus, ModContainer container) {
+        Config.register(container, modBus);
         if (ModList.get().isLoaded(GENVIEWER)) {
             GenViewerCompat.register(modBus);
             if (FMLEnvironment.dist == Dist.CLIENT) {

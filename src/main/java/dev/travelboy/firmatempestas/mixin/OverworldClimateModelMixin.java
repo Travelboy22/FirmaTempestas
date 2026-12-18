@@ -11,6 +11,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import dev.travelboy.firmatempestas.weather.LocalFog;
 import dev.travelboy.firmatempestas.weather.LocalWeather;
 import dev.travelboy.firmatempestas.weather.LocalWind;
+import dev.travelboy.firmatempestas.weather.WeatherSettings;
 import net.dries007.tfc.util.climate.OverworldClimateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -34,7 +35,7 @@ public abstract class OverworldClimateModelMixin {
     @Inject(method = "getWind(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;JI)Lnet/minecraft/world/phys/Vec2;", at = @At("RETURN"), cancellable = true)
     private void firmatempestas$prevailingWind(Level level, BlockPos pos, long calendarTicks, int daysInMonth, CallbackInfoReturnable<Vec2> cir) {
         OverworldClimateModel model = (OverworldClimateModel) (Object) this;
-        if (LocalWeather.applies(model)) {
+        if (LocalWeather.applies(model) && WeatherSettings.get().prevailingWind()) {
             cir.setReturnValue(LocalWind.adjust(level, model, pos, calendarTicks, daysInMonth, cir.getReturnValue()));
         }
     }
@@ -43,7 +44,7 @@ public abstract class OverworldClimateModelMixin {
     @Inject(method = "getFog", at = @At("HEAD"), cancellable = true)
     private void firmatempestas$localFog(LevelReader level, BlockPos pos, CallbackInfoReturnable<Float> cir) {
         OverworldClimateModel model = (OverworldClimateModel) (Object) this;
-        if (LocalWeather.applies(model) && level instanceof Level real) {
+        if (LocalWeather.applies(model) && WeatherSettings.get().fog() && level instanceof Level real) {
             cir.setReturnValue(LocalFog.at(real, model, pos));
         }
     }
